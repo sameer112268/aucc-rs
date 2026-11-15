@@ -1,0 +1,7 @@
+/rust_crate/target/
+**/*.rs.bk
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
