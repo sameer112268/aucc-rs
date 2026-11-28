@@ -1,7 +1,11 @@
-/rust_crate/target/
+# Rust build artifacts
+/src/rust/target/
 **/*.rs.bk
+
+# Python
+**/.venv/
 __pycache__/
 *.py[cod]
-.venv/
-venv/
+
+# macOS
 .DS_Store
