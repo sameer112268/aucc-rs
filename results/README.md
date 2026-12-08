@@ -9,7 +9,7 @@ Each experiment directory contains:
   It resolves the repository root, so it can be run from anywhere.
 - the outputs it produced, plus any recorded reference values.
 
-Details of each experiment are kept in the scientific diary (see `doc/README.md`).
+Details of each experiment are kept in the experiment directories and the thesis notes.
 
 ## Experiments
 

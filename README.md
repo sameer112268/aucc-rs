@@ -12,9 +12,9 @@ The layout follows William Stafford Noble (2009),
 
 ```
 aucc-rs/
-├── doc/        Documentation: scientific diary link and crate architecture
+├── doc/        Documentation: crate architecture
 ├── data/       Datasets, one dated directory each, with a README
-│   └── 2026-11-15_iris_baseline/
+│   └── iris_baseline/
 ├── src/        Source code
 │   └── rust/     The aucc_rs Rust crate (Cargo.toml, src/lib.rs, src/validation.rs, src/distance.rs)
 ├── bin/        Executable and auxiliary scripts
