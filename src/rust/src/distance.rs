@@ -1,6 +1,6 @@
 //! Function 2: condensed pairwise distances and similarity scaling.
 //!
-//! Mirrors these lines of the Python reference (`src/python/aucc.py`):
+//! Mirrors these lines of the Python reference (`bin/python/aucc.py`):
 //!
 //! ```python
 //! tmpdist = pdist(X, metric)

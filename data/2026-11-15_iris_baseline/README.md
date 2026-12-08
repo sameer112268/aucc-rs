@@ -13,7 +13,7 @@ The benchmark dataset used to produce the golden reference AUCC score.
 ## How it is used
 
 The data is not stored here. It ships with scikit-learn and is loaded at runtime by
-`src/python/aucc_use.py`:
+`bin/python/aucc_use.py`:
 
 ```python
 X, y = datasets.load_iris(return_X_y=True)

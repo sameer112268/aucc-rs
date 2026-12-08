@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce the 2026-11-15 Python Iris baseline experiment.
-# Runs src/python/aucc_use.py and records the score in this directory.
+# Runs bin/python/aucc_use.py and records the score in this directory.
 # Usage (from anywhere): results/2026-11-15_python_iris_baseline/runall.sh
 set -euo pipefail
 
@@ -8,12 +8,12 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 
 EXP_DIR="results/2026-11-15_python_iris_baseline"
-PYTHON="src/python/.venv/bin/python"
+PYTHON="bin/python/.venv/bin/python"
 if [[ ! -x "$PYTHON" ]]; then
   PYTHON="python3"
 fi
 
-SCORE="$("$PYTHON" src/python/aucc_use.py)"
+SCORE="$("$PYTHON" bin/python/aucc_use.py)"
 echo "Iris KMeans AUCC: ${SCORE}" | tee "${EXP_DIR}/output.txt"
 
 # Compare against the verified golden reference.

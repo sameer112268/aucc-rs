@@ -16,9 +16,9 @@ aucc-rs/
 ├── data/       Datasets, one dated directory each, with a README
 │   └── 2026-11-15_iris_baseline/
 ├── src/        Source code
-│   ├── python/   Python reference implementation (aucc.py, aucc_use.py)
-│   └── rust/     The aucc_rs Rust crate (Cargo.toml, src/lib.rs, src/validation.rs)
-├── bin/        Executable scripts
+│   └── rust/     The aucc_rs Rust crate (Cargo.toml, src/lib.rs, src/validation.rs, src/distance.rs)
+├── bin/        Executable and auxiliary scripts
+│   ├── python/   Python reference implementation (aucc.py, aucc_use.py, requirements.txt)
 │   └── run_python_baseline.sh
 └── results/    Experiments, one dated directory each, with a runall.sh driver
     └── 2026-11-15_python_iris_baseline/
@@ -36,8 +36,8 @@ cargo test
 Set up the virtual environment once:
 
 ```sh
-python3 -m venv src/python/.venv
-src/python/.venv/bin/pip install -r src/python/requirements.txt
+python3 -m venv bin/python/.venv
+bin/python/.venv/bin/pip install -r bin/python/requirements.txt
 ```
 
 Then, from the repository root:

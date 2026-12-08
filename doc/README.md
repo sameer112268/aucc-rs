@@ -15,11 +15,11 @@ https://docs.google.com/document/d/1w3o6O7tSdOQnK_F6NSzQFDydwrLtEdtke3adwsYESzQ/
 `aucc-rs` ports the AUCC metric (Area Under the ROC Curve for Clustering) from the
 Python reference implementation [`pajaskowiak/aucc`](https://github.com/pajaskowiak/aucc)
 to Rust. The port is built one function at a time, and each function is checked
-against the Python baseline in `src/python/`.
+against the Python baseline in `bin/python/`.
 
 | Component | Location | Status |
 |---|---|---|
-| Python reference (`aucc.py`, `aucc_use.py`) | `src/python/` | Golden baseline |
+| Python reference (`aucc.py`, `aucc_use.py`) | `bin/python/` | Golden baseline |
 | Crate root | `src/rust/src/lib.rs` | Re-exports modules |
 | Function 1: input and partition validation | `src/rust/src/validation.rs` | Implemented, 5 unit tests |
 | Function 2 onward | — | Not started |
