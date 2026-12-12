@@ -43,7 +43,10 @@ Mirrors `pdist` followed by the min-max distance-to-similarity scaling in `aucc.
 
 - `pairwise_similarities(x, Metric::Euclidean)` returns the condensed vector of
   pairwise similarities.
-- `euclidean_distance` works on `ArrayView1<f64>` rows and allocates nothing.
+- Euclidean distance is not hand-written: each pair is computed by
+  `distances::vectors::euclidean` from the external `distances` crate. Rows are
+  passed as contiguous `&[f64]` slices (zero-copy via `as_slice()`), with an owned
+  copy as a fallback only if a strided, non-standard view is ever passed.
 - The condensed vector holds the upper triangle in row-major order, with
   `M = n(n - 1) / 2` entries, the same layout as `scipy.spatial.distance.pdist`.
 - Distances are computed in parallel across cores with `rayon`.
@@ -53,5 +56,6 @@ Mirrors `pdist` followed by the min-max distance-to-similarity scaling in `aucc.
 ### Dependencies
 
 - `ndarray` 0.16: n-dimensional arrays
+- `distances` 1.8: Euclidean distance (`distances::vectors::euclidean`)
 - `rayon` 1.10: data parallelism
 - `approx` 0.5 (dev): floating-point assertions in tests

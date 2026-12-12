@@ -8,29 +8,33 @@
 //! pairwise_distances = 1 - tmpdist
 //! ```
 
+use std::borrow::Cow;
+
 use ndarray::{ArrayView1, ArrayView2};
 use rayon::prelude::*;
 
 use crate::validation::AuccError;
 
 /// Distance metric used between data points.
+///
+/// The distance computation itself is delegated to the `distances` crate
+/// rather than written by hand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Metric {
     /// Euclidean (L2) distance, as in `scipy.spatial.distance.pdist(X, 'euclidean')`.
+    ///
+    /// Computed with [`distances::vectors::euclidean`].
     Euclidean,
 }
 
-/// Euclidean distance between two rows: `sqrt(sum((a - b)^2))`.
-fn euclidean_distance(row_a: ArrayView1<f64>, row_b: ArrayView1<f64>) -> f64 {
-    row_a
-        .iter()
-        .zip(row_b.iter())
-        .map(|(a, b)| {
-            let diff = a - b;
-            diff * diff
-        })
-        .sum::<f64>()
-        .sqrt()
+/// Borrows a row as a contiguous slice (zero-copy for standard row-major
+/// arrays), falling back to an owned copy if the view is strided, so it never
+/// panics on non-standard layouts.
+fn row_slice<'a>(row: &'a ArrayView1<'a, f64>) -> Cow<'a, [f64]> {
+    match row.as_slice() {
+        Some(slice) => Cow::Borrowed(slice),
+        None => Cow::Owned(row.to_vec()),
+    }
 }
 
 /// Computes the condensed pairwise similarities of the rows of `x`.
@@ -40,6 +44,9 @@ fn euclidean_distance(row_a: ArrayView1<f64>, row_b: ArrayView1<f64>) -> f64 {
 /// `scipy.spatial.distance.pdist`). Each raw distance `d` is min-max rescaled
 /// and inverted to a similarity in `[0, 1]`:
 /// `1 - (d - min_dist) / (max_dist - min_dist)`.
+///
+/// For [`Metric::Euclidean`], each raw distance is computed by
+/// [`distances::vectors::euclidean`] on the two rows as `&[f64]` slices.
 ///
 /// # Errors
 ///
@@ -60,7 +67,10 @@ pub fn pairwise_similarities(x: ArrayView2<f64>, metric: Metric) -> Result<Vec<f
     let distances: Vec<f64> = pairs
         .par_iter()
         .map(|&(i, j)| match metric {
-            Metric::Euclidean => euclidean_distance(x.row(i), x.row(j)),
+            Metric::Euclidean => {
+                let (row_i, row_j) = (x.row(i), x.row(j));
+                distances::vectors::euclidean::<f64, f64>(&row_slice(&row_i), &row_slice(&row_j))
+            }
         })
         .collect();
 
