@@ -16,7 +16,7 @@ against the Python baseline in `bin/python/`.
 | Crate root | `src/rust/src/lib.rs` | Re-exports modules |
 | Function 1: input and partition validation | `src/rust/src/validation.rs` | Implemented, 5 unit tests |
 | Function 2: condensed pairwise similarities | `src/rust/src/distance.rs` | Implemented, 3 unit tests |
-| Function 3: pair labeling, parallel sorting, trapezoidal ROC-AUC | `src/rust/src/roc.rs` | Upcoming |
+| Function 3: pair labeling, parallel sorting, trapezoidal ROC-AUC | `src/rust/src/roc.rs` | Implemented, 9 unit tests |
 | Function 4: public `aucc` API | `src/rust/src/lib.rs` | Upcoming |
 
 ### Function 1: `validation`
@@ -52,6 +52,53 @@ Mirrors `pdist` followed by the min-max distance-to-similarity scaling in `aucc.
 - Distances are computed in parallel across cores with `rayon`.
 - Distances are min-max scaled into similarities in `[0.0, 1.0]`. If all distances
   are equal, the function returns `AuccError::ZeroDistanceRange`.
+
+### Function 3: `roc`
+
+Mirrors the pair labeling and the `roc_auc_score` call in `aucc.py`:
+
+- `pairwise_cluster_labels(labels)` returns a `PairLabels`. It holds the condensed
+  binary label of every pair `(i, j)` with `0 <= i < j < n`: `true` if both points
+  are in the same cluster. It also holds the number of positive pairs `P` and
+  negative pairs `N = M - P`. The order matches `pdist(labels, 'hamming') == 0` and
+  the vector from Function 2.
+- `roc_auc_from_similarities(similarities, &pair_labels)` sorts the
+  `(similarity, label)` pairs by descending similarity in parallel. It uses
+  `rayon`'s `par_sort_unstable_by` with `f64::total_cmp`.
+- It then integrates the ROC curve in one `O(M)` pass. Each group of exactly equal
+  similarities is one threshold, like the `np.diff(y_score)` breakpoints in
+  `sklearn.metrics.roc_curve`. A group adds the trapezoid
+  `0.5 * (fp_delta / N) * ((tp_prev + tp_curr) / P)`. Tied pairs therefore move the
+  curve diagonally and get half credit (Jaskowiak et al. 2022, Section 3.3).
+- It returns `AuccError::LengthMismatch` if the two inputs differ in length, and
+  `AuccError::InvalidNumberOfLabels` if there are no positive or no negative pairs.
+  Function 1 already rules out the second case.
+- The unit tests check:
+  - perfect separation (1.0) and inverted separation (0.0);
+  - all-tied similarities (0.5);
+  - a tie case checked against `sklearn.metrics.roc_auc_score` (2/3);
+  - Table 1 of Jaskowiak et al. (2022) (8/9);
+  - the Figure 2 toy example from the same paper (11/12 = 0.9167);
+  - the pair-label order and both error cases.
+
+#### Crates evaluated on docs.rs (December 2026)
+
+Before writing this function, existing ROC-AUC crates were checked. Each candidate
+was run on the four tie cases above:
+
+| Crate | Ties handled correctly | Why it was not adopted |
+|---|---|---|
+| `linfa` 0.8.1 | Yes, but in `f32` | `f32` only, so no exact `f64` parity. It silently drops negative scores. Full ML framework (30 crates). |
+| `smartcore` 0.4.10 | Yes, exact (mid-rank Mann-Whitney) | Full ML framework (21 crates). It panics on labels other than 0/1. Sequential sort. |
+| `classifier-measures` 0.4.3 | Yes (sklearn's algorithm) | Unmaintained: last release in September 2017. Sequential sort. |
+| `rtemis` 0.1.0 | Yes, exact | First and only release on 2026-11-10, 22 downloads. No maintenance record yet. |
+| `rune-ml-metrics` 0.1.0 | Yes, per its docs | First and only release on 2026-11-20, 46 downloads. |
+| `scirs2-metrics`, `sklears-metrics` | Not tested | Framework crates with about 140 crates in their dependency trees. |
+
+None of them is lightweight, maintained and parallel at the same time, so the
+function is written here: about 60 lines, with no dependencies beyond `rayon`.
+`rtemis` is the closest fit and is worth checking again once it has a release
+history.
 
 ### Dependencies
 
